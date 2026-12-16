@@ -62,6 +62,9 @@ def write_atomically(path, data):
     try:
         with os.fdopen(fd, "wb") as fh:
             fh.write(data)
+        # mkstemp makes the temp file 0600; the judge reads the output
+        # as another user, so make it world-readable before renaming.
+        os.chmod(tmp, 0o644)
         os.replace(tmp, path)
     except BaseException:
         if os.path.exists(tmp):
